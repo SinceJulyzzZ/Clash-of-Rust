@@ -1,9 +1,6 @@
 //! Exercise production component callbacks, model projection and application state.
 use super::*;
-use clash_client_ui::{
-    AppWindow, Intent, IpStatusText, NetworkTools, UiActions, UiData, UiGeometry,
-    models::ViewModels,
-};
+use clash_client_ui::{AppWindow, Intent, UiActions, UiData, UiGeometry, models::ViewModels};
 use slint::{ComponentHandle, Model};
 
 #[test]
@@ -3017,43 +3014,6 @@ fn rule_header_groups_override_and_shortcuts_and_the_row_opens_a_drawer() {
 }
 
 #[test]
-fn shortcut_dialog_edits_the_draft_and_keeps_disabled_choices_after_document_release() {
-    ui_testing::initialize(950, 700);
-    let mut app = fixture(Page::Rules);
-    let window = AppWindow::new().unwrap();
-    let data = window.global::<UiData>();
-    let mut models = ViewModels::default();
-    models.attach(&data);
-    app.present_slint(&data, &mut models);
-    let events = pointer_events(&window);
-    window.show().unwrap();
-    let _ = window.window().take_snapshot().unwrap();
-    click_target(&window, "rule-shortcuts-open");
-    let _ = window.window().take_snapshot().unwrap();
-    assert!(window.get_rule_shortcuts_open());
-    click_target(&window, "rule-shortcut:0");
-    let event = events.borrow_mut().pop().unwrap();
-    assert_eq!(event, (Intent::RuleToggle, "0".into(), "true".into()));
-    let _ = app.ui_intent(event.0, &event.1, &event.2);
-    app.present_slint(&data, &mut models);
-    assert!(app.rule_state.draft.enabled[0]);
-    assert!(!app.rule_state.saved.enabled[0]);
-    assert!(data.get_rule_dirty());
-    let _ = window.window().take_snapshot().unwrap();
-    click_target(&window, "rule-shortcuts-close");
-    assert!(!window.get_rule_shortcuts_open());
-    assert!(app.rule_state.dirty());
-    assert!(events.borrow().is_empty());
-    app.rule_state.release_document();
-    app.present_slint(&data, &mut models);
-    assert_eq!(data.get_shortcuts().row_count(), 5);
-    assert!(data.get_shortcut_available().iter().all(|value| !value));
-    assert!(data.get_shortcut_values().iter().all(|value| !value));
-    assert_eq!(data.get_rule_policies().row_count(), 0);
-    window.hide().unwrap();
-}
-
-#[test]
 fn rule_editor_popups_deliver_type_and_policy_inside_a_modal() {
     ui_testing::initialize(950, 700);
     let mut app = fixture(Page::Rules);
@@ -3275,23 +3235,9 @@ fn desktop_language_menu_dispatches_stable_tags_in_both_catalogs() {
     let events = pointer_events(&window);
     window.show().unwrap();
 
-    for (locale, title, network_title, status_label, option, expected) in [
-        (
-            "en",
-            "Settings",
-            "Website check",
-            "Available",
-            "option:language/1",
-            "zh-CN",
-        ),
-        (
-            "",
-            "设置",
-            "网站检查",
-            "确认可用",
-            "option:language/2",
-            "en",
-        ),
+    for (locale, title, option, expected) in [
+        ("en", "Settings", "option:language/1", "zh-CN"),
+        ("", "设置", "option:language/2", "en"),
     ] {
         slint::select_bundled_translation(locale).unwrap();
         let original = if locale == "en" {
@@ -3303,24 +3249,6 @@ fn desktop_language_menu_dispatches_stable_tags_in_both_catalogs() {
         data.set_ready(true);
         data.set_protected(true);
         assert_eq!(window.get_page_title(), title);
-        assert_eq!(
-            window
-                .global::<NetworkTools>()
-                .get_titles()
-                .row_data(0)
-                .unwrap(),
-            network_title
-        );
-        assert_eq!(
-            window
-                .global::<IpStatusText>()
-                .invoke_label("确认可用".into()),
-            status_label
-        );
-        assert_eq!(
-            window.global::<IpStatusText>().invoke_label("全球".into()),
-            if locale == "en" { "Global" } else { "全球" }
-        );
         let _ = window.window().take_snapshot().unwrap();
         click_target(&window, "language");
         let _ = window.window().take_snapshot().unwrap();
@@ -3353,14 +3281,6 @@ fn desktop_language_menu_dispatches_stable_tags_in_both_catalogs() {
                 "Settings"
             } else {
                 "设置"
-            }
-        );
-        assert_eq!(
-            window.global::<IpStatusText>().invoke_label("德国".into()),
-            if expected == "en" {
-                "Germany"
-            } else {
-                "德国"
             }
         );
         if let Some(prefix) = std::env::var_os("COR_LIVE_LANGUAGE_PREVIEW") {

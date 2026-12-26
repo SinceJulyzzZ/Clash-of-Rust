@@ -25,10 +25,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libfontconfig-dev \
+            libfreetype-dev \
+            libglib2.0-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-dev \
+            libdbus-1-dev
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Check workspace
-        run: cargo check --workspace
+        run: cargo check --workspace --all-targets
       - name: Run core, protocol, and CLI tests
         run: cargo test -p clash-client-core -p clash-desktop-protocol -p clash-cli
 
