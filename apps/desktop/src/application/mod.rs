@@ -946,20 +946,7 @@ impl App {
     }
 
     fn auto_check_update(&mut self) -> Task<Message> {
-        let now = std::time::Instant::now();
-        let app_task = if self
-            .update_schedule
-            .due(self.settings.update_check_interval_minutes, now)
-            && !self.working
-            && self.queued_actions.is_empty()
-        {
-            self.check_update(true)
-        } else {
-            Task::none()
-        };
-        let mihomo_task = self.auto_check_mihomo(now);
-        let oxidepath_task = self.auto_check_oxidepath(now);
-        Task::batch([app_task, mihomo_task, oxidepath_task])
+        Task::none()
     }
 
     fn auto_check_oxidepath(&mut self, now: std::time::Instant) -> Task<Message> {

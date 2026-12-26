@@ -63,22 +63,6 @@ impl Overview {
 impl App {
     /// Start a run when the visible home page has none or a stale one.
     pub(super) fn overview_tick(&mut self) -> Task<Message> {
-        if self.page != Page::Home || !self.visible || self.exiting {
-            if self.overview.busy() {
-                self.overview.invalidate();
-            }
-            return Task::none();
-        }
-        if !self.busy
-            && !self.working
-            && !self.overview.busy()
-            && self.overview.due(
-                self.snapshot.running,
-                self.snapshot.active_node.as_deref().unwrap_or(""),
-            )
-        {
-            return self.overview_refresh();
-        }
         Task::none()
     }
 

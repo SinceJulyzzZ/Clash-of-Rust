@@ -972,11 +972,9 @@ impl App {
         } else {
             reconcile(&models.profiles, Vec::new());
         }
-        if matches!(self.page, Page::Home | Page::Connections) {
+        if self.page == Page::Connections {
             let (total, rows) = self.connection_rows();
-            if self.page == Page::Connections {
-                self.pager(data, total, PAGE_SIZE);
-            }
+            self.pager(data, total, PAGE_SIZE);
             reconcile(&models.connections, rows);
         } else {
             reconcile(&models.connections, Vec::new());

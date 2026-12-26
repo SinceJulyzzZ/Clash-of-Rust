@@ -1,6 +1,5 @@
 import { Motion, Entrance, ProgressTrack, BusySpinner } from "motion.slint";
 import { Theme } from "../theme/palette.slint";
-import { PostalAirmail, PostalPerforation, PostalPostmark } from "../theme/postal.slint";
 import { ControlAccess } from "control-access.slint";
 import { GeometryTarget, UiGeometry } from "geometry.slint";
 import { ScrollingInput } from "scrolling-input.slint";
@@ -165,21 +164,6 @@ export component ContentPanel inherits Panel {
     callback clicked();
     vertical-stretch: 0;
     height: content.preferred-height;
-    if Theme.seasonal && root.postal-envelope: PostalAirmail {
-        x: 12px; y: 3px; width: max(0px, parent.width - 24px);
-    }
-    if Theme.seasonal && root.postal-postmark: PostalAirmail {
-        x: 14px; y: parent.height - 6px; width: max(0px, parent.width - 28px);
-    }
-    if Theme.seasonal && root.postal-postmark && root.width / Theme.text-scale >= 650px: PostalPostmark {
-        width: 110px; height: 54px; x: parent.width - self.width - 20px; y: 46px; opacity: 0.26;
-    }
-    if Theme.seasonal && root.postal-ticket: PostalPerforation {
-        x: -2px; y: 8px; height: max(0px, parent.height - 16px);
-    }
-    if Theme.seasonal && root.postal-ticket: PostalPerforation {
-        x: parent.width - 3px; y: 8px; height: max(0px, parent.height - 16px);
-    }
     area := TouchArea {
         visible: root.interactive;
         enabled: root.interactive;

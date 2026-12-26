@@ -72,21 +72,6 @@ pub fn install_localized_names(window: &ui::AppWindow) {
             .map(|language| language.native_name().into())
             .unwrap_or(tag)
     });
-    let weak = window.as_weak();
-    window
-        .global::<ui::IpStatusText>()
-        .on_region_name(move |value| {
-            let language = weak
-                .upgrade()
-                .and_then(|window| {
-                    LanguagePreference::from_tag(
-                        window.global::<ui::UiData>().get_language().as_str(),
-                    )
-                })
-                .unwrap_or_default()
-                .resolve_desktop();
-            clash_client_core::countries::localized_name(value.as_str(), language).into()
-        });
 }
 
 /// An in-flight frame must not overwrite input typed after it was produced.

@@ -1,13 +1,9 @@
 import { Disclosure, Motion, PageSurface, SmoothScroll } from "../components/motion.slint";
 import { Theme, AccentPalette } from "../theme/palette.slint";
 import { UiData, UiActions, Intent } from "../state.slint";
-import { PageScroll, Label, Caption, SettingsSection, ListPanel, FormRow, ActionButton, Divider, Field, Select, Toggle } from "../components/controls.slint";
+import { PageScroll, Caption, SettingsSection, ListPanel, FormRow, ActionButton, Divider, Field, Select, Toggle } from "../components/controls.slint";
 import { AccentSwatches } from "../components/sections.slint";
-import { ThemeChoices } from "../components/theme-manager.slint";
-import { FakeIpPage } from "fake-ip.slint";
 import { LanguageOptions } from "../components/language-options.slint";
-import { LanSharingPage } from "lan-sharing.slint";
-import { CoreManagerPage } from "core-manager.slint";
 
 export component SettingsNavigation inherits Flickable {
     in property <int> active-section;
@@ -22,7 +18,7 @@ export component SettingsNavigation inherits Flickable {
     navigation := HorizontalLayout {
         x: 0px; y: 0px; width: self.preferred-width; height: parent.height;
         spacing: 4px; alignment: start;
-        for title[index] in [@tr("常规"), @tr("网络"), @tr("内核"), @tr("外观"), @tr("更新"), @tr("计划任务")]: ActionButton {
+        for title[index] in [@tr("常规"), @tr("网络"), @tr("外观"), @tr("数据与计划任务")]: ActionButton {
             geometry-key: "settings-section:" + index;
             text: title; quiet: true; compact: true;
             selected: root.active-section == index;
@@ -32,31 +28,19 @@ export component SettingsNavigation inherits Flickable {
 }
 
 export component SettingsPage inherits PageSurface {
-    in property <bool> theme-manager-open;
-    callback open-theme-manager();
     in-out property <int> navigation-request: -1;
-    property <bool> subpage-open: root.theme-manager-open || UiData.fake-ip-editor || UiData.lan-editor || UiData.core-manager;
-    property <int> return-revision;
-    changed subpage-open => {
-        if !self.subpage-open { root.return-revision += 1; }
-    }
-    motion-revision: root.return-revision;
     motion-enabled: Motion.layout-active;
     out property <int> active-section: UiData.scroll-settings < 0px
         && settings-scroll.content-height > settings-scroll.visible-height
-        && root.section-offset >= settings-scroll.content-height - settings-scroll.visible-height ? 5
-        : root.section-offset >= schedule-section.y ? 5
-        : root.section-offset >= update-section.y ? 4
-        : root.section-offset >= appearance-section.y ? 3
-        : root.section-offset >= kernel-section.y ? 2
+        && root.section-offset >= settings-scroll.content-height - settings-scroll.visible-height ? 3
+        : root.section-offset >= schedule-section.y ? 3
+        : root.section-offset >= appearance-section.y ? 2
         : root.section-offset >= network-section.y ? 1 : 0;
     public function go-to-section(index: int) {
         scroller.scroll-to(-(
             index == 0 ? 0px
             : index == 1 ? network-section.y
-            : index == 2 ? kernel-section.y
-            : index == 3 ? appearance-section.y
-            : index == 4 ? update-section.y : schedule-section.y));
+            : index == 2 ? appearance-section.y : schedule-section.y));
     }
     scroller := SmoothScroll {
         scroll-y <=> UiData.scroll-settings;
@@ -69,28 +53,14 @@ export component SettingsPage inherits PageSurface {
         }
     }
     property <length> section-offset: max(0px, -UiData.scroll-settings) + 1px;
-    property <bool> dns-locked: !UiData.working && !UiData.update-busy && !UiData.protected && !UiData.protection-pending;
-    if UiData.fake-ip-editor: FakeIpPage { }
-    if UiData.lan-editor: LanSharingPage { }
-    if UiData.core-manager: CoreManagerPage { }
+    property <bool> dns-locked: !UiData.working;
     VerticalLayout {
-        visible: !UiData.fake-ip-editor && !UiData.lan-editor && !UiData.core-manager;
         settings-scroll := PageScroll {
             horizontal-stretch: 1;
             content-y <=> UiData.scroll-settings;
             VerticalLayout {
                 alignment: start;
                 padding-right: Theme.content-gap; padding-bottom: Theme.card-padding; spacing: Theme.section-gap;
-                SettingsSection {
-                    title: @tr("帮助");
-                    ListPanel {
-                        FormRow { title: @tr("官网使用指南");
-                            ActionButton { geometry-key: "settings-open-guide"; text: @tr("在浏览器打开"); compact: true; enabled: !UiData.exiting;
-                                clicked => { UiActions.dispatch(Intent.open-guide, "", ""); }
-                            }
-                        }
-                    }
-                }
                 SettingsSection {
                     title: @tr("常规");
                     ListPanel {
@@ -101,13 +71,13 @@ export component SettingsPage inherits PageSurface {
                                 options: LanguageOptions.tags;
                                 value: UiData.language;
                                 display-value(tag) => { LanguageOptions.label(tag) }
-                                enabled: UiData.ready && !UiData.exiting && !UiData.update-busy;
+                                enabled: UiData.ready && !UiData.exiting;
                                 selected(index, value) => { UiActions.dispatch(Intent.language, value, ""); }
                             }
                         }
                         Divider { }
                         FormRow { title: @tr("后台自启动");
-                            Toggle { checked: UiData.autostart; enabled: !UiData.working && !UiData.protected && !UiData.protection-pending; toggled(value) => { UiActions.dispatch(Intent.autostart, value ? "true" : "false", ""); } }
+                            Toggle { checked: UiData.autostart; enabled: !UiData.working; toggled(value) => { UiActions.dispatch(Intent.autostart, value ? "true" : "false", ""); } }
                         }
                         Divider { }
                         FormRow { title: @tr("托盘显示上传与下载速度");
@@ -124,7 +94,7 @@ export component SettingsPage inherits PageSurface {
                         ports-disclosure := Disclosure {
                             expanded: UiData.ports-dirty;
                             if ports-disclosure.mounted: FormRow { title: @tr("端口已修改");
-                                ActionButton { text: @tr("保存并重启内核"); compact: true; primary: true; enabled: !UiData.working && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.save-ports, "", ""); } }
+                                ActionButton { text: @tr("保存并重启内核"); compact: true; primary: true; enabled: !UiData.working; clicked => { UiActions.dispatch(Intent.save-ports, "", ""); } }
                             }
                         }
                         Divider { }
@@ -136,87 +106,30 @@ export component SettingsPage inherits PageSurface {
                             Toggle { checked: UiData.fake-ip; enabled: UiData.dns-override && root.dns-locked; toggled(value) => { UiActions.dispatch(Intent.fake-ip, value ? "true" : "false", ""); } }
                         }
                         Divider { }
-                        FormRow { title: @tr("Fake-IP 排除项");
-                            ActionButton { text: @tr("管理"); compact: true; enabled: UiData.dns-override && root.dns-locked; clicked => { UiActions.dispatch(Intent.fake-ip-editor, "true", ""); } }
-                        }
-                        Divider { }
                         FormRow { title: @tr("启用 IPv6");
                             Toggle { checked: UiData.ipv6; enabled: root.dns-locked; toggled(value) => { UiActions.dispatch(Intent.ipv6, value ? "true" : "false", ""); } }
                         }
                         Divider { }
                         FormRow { title: @tr("启用 UDP");
-                            Toggle { checked: UiData.udp || UiData.protected; enabled: root.dns-locked; toggled(value) => { UiActions.dispatch(Intent.udp, value ? "true" : "false", ""); } }
-                        }
-                        Divider { }
-                        FormRow { title: @tr("局域网共享");
-                            hint: !UiData.lan-sharing ? @tr("未开启")
-                                : UiData.protected ? @tr("Claude 保护期间暂停共享")
-                                : UiData.lan-addresses.length > 0 ? @tr("已开启 · {}", UiData.lan-addresses[0]) : @tr("已开启");
-                            ActionButton { text: @tr("管理"); compact: true; enabled: root.dns-locked; clicked => { UiActions.dispatch(Intent.lan-editor, "true", ""); } }
-                        }
-                    }
-                }
-                kernel-section := SettingsSection {
-                    title: @tr("内核");
-                    ListPanel {
-                        FormRow {
-                            title: @tr("Mihomo 内核");
-                            hint: UiData.mihomo-status;
-                            ActionButton {
-                                geometry-key: "core-manager"; text: @tr("管理"); compact: true;
-                                enabled: UiData.ready && !UiData.working && !UiData.protected && !UiData.protection-pending;
-                                clicked => { UiActions.dispatch(Intent.core-manager, "true", ""); }
-                            }
-                        }
-                        if UiData.oxidepath-preview: Divider { }
-                        if UiData.oxidepath-preview: FormRow {
-                            title: @tr("代理内核（预览）");
-                            hint: UiData.core-engine-hint;
-                            Select {
-                                geometry-key: "core-engine";
-                                width: 148px * Theme.text-scale; horizontal-stretch: 0;
-                                options: ["mihomo", "oxidepath"];
-                                value: UiData.core-engine;
-                                display-value(tag) => { tag == "oxidepath" ? "Oxidepath" : "mihomo" }
-                                enabled: UiData.ready && !UiData.working && !UiData.mihomo-updating && !UiData.oxidepath-updating && !UiData.protected && !UiData.protection-pending;
-                                selected(index, value) => { UiActions.dispatch(Intent.core-engine, value, ""); }
-                            }
-                        }
-                        if UiData.oxidepath-preview: Divider { }
-                        if UiData.oxidepath-preview: FormRow {
-                            title: @tr("Oxidepath 内核");
-                            hint: UiData.oxidepath-status;
-                            ActionButton {
-                                geometry-key: "check-oxidepath-update";
-                                text: @tr("检查更新");
-                                compact: true;
-                                busy: UiData.oxidepath-checking;
-                                enabled: UiData.ready && !UiData.working && !UiData.oxidepath-checking && !UiData.oxidepath-updating && !UiData.protected && !UiData.protection-pending;
-                                clicked => { UiActions.dispatch(Intent.check-oxidepath-update, "", ""); }
-                            }
-                            if UiData.oxidepath-update-available || !UiData.oxidepath-installed: ActionButton {
-                                geometry-key: "update-oxidepath";
-                                text: UiData.oxidepath-installed ? @tr("立即更新") : @tr("下载 Oxidepath");
-                                compact: true;
-                                primary: UiData.oxidepath-update-available;
-                                busy: UiData.oxidepath-updating;
-                                enabled: UiData.ready && !UiData.working && !UiData.oxidepath-checking && !UiData.oxidepath-updating && !UiData.protected && !UiData.protection-pending;
-                                clicked => { UiActions.dispatch(Intent.update-oxidepath, "", ""); }
-                            }
+                            Toggle { checked: UiData.udp; enabled: root.dns-locked; toggled(value) => { UiActions.dispatch(Intent.udp, value ? "true" : "false", ""); } }
                         }
                     }
                 }
                 appearance-section := SettingsSection {
                     title: @tr("外观");
                     ListPanel {
-                        FormRow { title: @tr("外观主题"); hint: ThemeChoices.current;
-                            ActionButton { text: @tr("管理"); geometry-key: "theme-manager-open"; compact: true;
-                                enabled: !UiData.exiting && UiData.ready;
-                                clicked => { root.open-theme-manager(); }
+                        FormRow { title: @tr("主题模式");
+                            Select {
+                                geometry-key: "appearance";
+                                width: 120px * Theme.text-scale; horizontal-stretch: 0;
+                                options: [@tr("深色"), @tr("浅色"), @tr("跟随系统")];
+                                value: self.options[clamp(UiData.appearance, 0, 2)];
+                                enabled: !UiData.exiting;
+                                selected(index, value) => { UiActions.dispatch(Intent.appearance, "" + index, ""); }
                             }
                         }
-                        if !Theme.seasonal: Divider { }
-                        if !Theme.seasonal: FormRow { title: @tr("强调色"); hint: AccentPalette.accent-names[UiData.accent];
+                        Divider { }
+                        FormRow { title: @tr("强调色"); hint: AccentPalette.accent-names[UiData.accent];
                             AccentSwatches { selected: UiData.accent; enabled: !UiData.exiting; chosen(index) => { UiActions.dispatch(Intent.accent-color, "" + index, ""); } }
                         }
                         Divider { }
@@ -242,58 +155,23 @@ export component SettingsPage inherits PageSurface {
                         }
                     }
                 }
-                update-section := SettingsSection {
-                    title: @tr("更新");
-                    ListPanel {
-                        FormRow { title: @tr("当前版本 {}", UiData.version); hint: UiData.update-status;
-                            ActionButton { text: @tr("检查更新"); compact: true; busy: UiData.update-checking; enabled: !UiData.update-checking && !UiData.update-busy && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.check-update, "", ""); } }
-                        }
-                        Divider { }
-                        FormRow { title: @tr("包含预发布版本");
-                            Toggle { checked: UiData.update-prereleases; enabled: !UiData.working && !UiData.update-busy && !UiData.update-checking && !UiData.protected && !UiData.protection-pending; toggled(value) => { UiActions.dispatch(Intent.update-prereleases, value ? "true" : "false", ""); } }
-                        }
-                        Divider { }
-                        FormRow { title: @tr("安装包");
-                            ActionButton { text: @tr("查看 Release"); compact: true; clicked => { UiActions.dispatch(Intent.open-release, "", ""); } }
-                            if UiData.update-installable: ActionButton { text: @tr("下载安装"); compact: true; primary: true; enabled: !UiData.update-checking && !UiData.update-busy && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.install-update, "", ""); } }
-                        }
-                        Divider { }
-                        FormRow { title: @tr("Geo 数据"); hint: UiData.geo-status;
-                            ActionButton { text: @tr("更新 Geo 数据"); compact: true; busy: UiData.geo-updating; enabled: UiData.ready && !UiData.working && !UiData.geo-updating && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.update-geo, "", ""); } }
-                        }
-                    }
-                }
                 schedule-section := SettingsSection {
-                    title: @tr("计划任务");
+                    title: @tr("数据与计划任务");
                     ListPanel {
-                        FormRow { title: @tr("自动检查更新"); hint: @tr("0 表示关闭");
-                            Field { text <=> UiData.update-interval; width: 76px; horizontal-stretch: 0; enabled: !UiData.protected && !UiData.protection-pending; edited(value) => { UiActions.dispatch(Intent.update-interval-input, value, ""); } }
-                            Caption { text: @tr("分钟"); horizontal-stretch: 0; }
-                            ActionButton { text: @tr("保存"); compact: true; enabled: !UiData.working && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.save-update-interval, "", ""); } }
-                        }
-                        Divider { }
-                        FormRow { title: @tr("Mihomo 自动检查更新"); hint: @tr("0 表示关闭");
-                            Field { text <=> UiData.mihomo-update-interval; width: 76px; horizontal-stretch: 0; enabled: !UiData.protected && !UiData.protection-pending; edited(value) => { UiActions.dispatch(Intent.mihomo-update-interval-input, value, ""); } }
-                            Caption { text: @tr("分钟"); horizontal-stretch: 0; }
-                            ActionButton { text: @tr("保存"); compact: true; enabled: !UiData.working && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.save-mihomo-update-interval, "", ""); } }
+                        FormRow { title: @tr("Geo 数据"); hint: UiData.geo-status;
+                            ActionButton { text: @tr("更新 Geo 数据"); compact: true; busy: UiData.geo-updating; enabled: UiData.ready && !UiData.working && !UiData.geo-updating; clicked => { UiActions.dispatch(Intent.update-geo, "", ""); } }
                         }
                         Divider { }
                         FormRow { title: @tr("订阅自动更新"); hint: @tr("0 表示关闭");
-                            Field { text <=> UiData.subscription-interval; width: 76px; horizontal-stretch: 0; enabled: !UiData.protected && !UiData.protection-pending; edited(value) => { UiActions.dispatch(Intent.subscription-interval-input, value, ""); } }
+                            Field { text <=> UiData.subscription-interval; width: 76px; horizontal-stretch: 0; edited(value) => { UiActions.dispatch(Intent.subscription-interval-input, value, ""); } }
                             Caption { text: @tr("分钟"); horizontal-stretch: 0; }
-                            ActionButton { text: @tr("保存"); compact: true; enabled: !UiData.working && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.save-subscription-interval, "", ""); } }
+                            ActionButton { text: @tr("保存"); compact: true; enabled: !UiData.working; clicked => { UiActions.dispatch(Intent.save-subscription-interval, "", ""); } }
                         }
                         Divider { }
                         FormRow { title: @tr("定时测速"); hint: @tr("0 表示关闭");
-                            Field { text <=> UiData.interval; width: 76px; horizontal-stretch: 0; enabled: !UiData.protected && !UiData.protection-pending; edited(value) => { UiActions.dispatch(Intent.interval-input, value, ""); } }
+                            Field { text <=> UiData.interval; width: 76px; horizontal-stretch: 0; edited(value) => { UiActions.dispatch(Intent.interval-input, value, ""); } }
                             Caption { text: @tr("分钟"); horizontal-stretch: 0; }
-                            ActionButton { text: @tr("保存"); compact: true; enabled: !UiData.working && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.save-interval, "", ""); } }
-                        }
-                        if UiData.oxidepath-preview && UiData.oxidepath-installed: Divider { }
-                        if UiData.oxidepath-preview && UiData.oxidepath-installed: FormRow { title: @tr("Oxidepath 自动检查更新"); hint: @tr("0 表示关闭");
-                            Field { text <=> UiData.oxidepath-update-interval; width: 76px; horizontal-stretch: 0; enabled: !UiData.protected && !UiData.protection-pending; edited(value) => { UiActions.dispatch(Intent.oxidepath-update-interval-input, value, ""); } }
-                            Caption { text: @tr("分钟"); horizontal-stretch: 0; }
-                            ActionButton { text: @tr("保存"); compact: true; enabled: !UiData.working && !UiData.protected && !UiData.protection-pending; clicked => { UiActions.dispatch(Intent.save-oxidepath-update-interval, "", ""); } }
+                            ActionButton { text: @tr("保存"); compact: true; enabled: !UiData.working; clicked => { UiActions.dispatch(Intent.save-interval, "", ""); } }
                         }
                     }
                 }
