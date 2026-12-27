@@ -13,7 +13,7 @@
 </p>
 <p align="center">极简桌面代理客户端 · Windows &amp; macOS · 关窗释内存 · 命令行</p>
 <p align="center">
-  <a href="https://github.com/SinceJulyzzZ/Clash-of-Rust/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/SinceJulyzzZ/Clash-of-Rust/build.yml?branch=minimal&amp;label=Build" alt="minimal 分支构建状态"></a>
+  <a href="https://github.com/SinceJulyzzZ/Tern/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/SinceJulyzzZ/Tern/build.yml?branch=minimal&amp;label=Build" alt="minimal 分支构建状态"></a>
 </p>
 
 本仓库默认分支（`minimal`）基于 [Fu021/Clash-of-Rust](https://github.com/Fu021/Clash-of-Rust) 精简而来，基于 **Rust + Slint + mihomo**，面向 **Windows (`x64`/`arm64`) 与 macOS (`arm64`/`x64`)**，以极简界面与更低内存占用为目标。完整的保留与移除清单见 [MINIMAL.md](MINIMAL.md)。

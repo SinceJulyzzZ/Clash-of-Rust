@@ -13,7 +13,7 @@
 </p>
 <p align="center">Minimal Native Proxy Client · Windows &amp; macOS · Frees UI Memory on Close · CLI</p>
 <p align="center">
-  <a href="https://github.com/SinceJulyzzZ/Clash-of-Rust/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/SinceJulyzzZ/Clash-of-Rust/build.yml?branch=minimal&amp;label=Build" alt="Build status for minimal branch"></a>
+  <a href="https://github.com/SinceJulyzzZ/Tern/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/SinceJulyzzZ/Tern/build.yml?branch=minimal&amp;label=Build" alt="Build status for minimal branch"></a>
 </p>
 
 This repository's default branch (`minimal`) is a stripped-down fork of [Fu021/Clash-of-Rust](https://github.com/Fu021/Clash-of-Rust) built with **Rust + Slint + mihomo**, targeting **Windows (`x64`/`arm64`) and macOS (`arm64`/`x64`)** with a minimal UI and lower memory footprint. See [MINIMAL.md](MINIMAL.md) for the full list of kept and removed components.
