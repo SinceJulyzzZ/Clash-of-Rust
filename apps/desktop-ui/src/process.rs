@@ -363,7 +363,7 @@ fn sync_scale(window: &AppWindow, explicit: Option<f64>) {
 pub fn run() -> anyhow::Result<()> {
     anyhow::ensure!(
         std::env::args_os().any(|a| a == "--desktop-renderer"),
-        "请通过 Clash of Rust 主程序启动界面"
+        "请通过 Tern 主程序启动界面"
     );
     let first = wire::read_frame(&mut io::stdin())?
         .ok_or_else(|| anyhow::anyhow!("桌面宿主未发送初始化数据"))?;

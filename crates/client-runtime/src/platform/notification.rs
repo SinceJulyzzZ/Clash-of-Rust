@@ -76,8 +76,8 @@ fn english_context(summary: &str) -> Option<&'static str> {
         "Windows 无法读取应用通知设置" => {
             "Windows could not read the app notification settings"
         }
-        "Windows 已禁用应用通知，请在系统设置中允许 Clash of Rust 发送通知" => {
-            "Windows has disabled app notifications; allow Clash of Rust to send notifications in system settings"
+        "Windows 已禁用应用通知，请在系统设置中允许 Tern 发送通知" => {
+            "Windows has disabled app notifications; allow Tern to send notifications in system settings"
         }
         _ => return None,
     })
@@ -87,7 +87,7 @@ fn english_context(summary: &str) -> Option<&'static str> {
 pub struct PermissionDenied;
 impl std::fmt::Display for PermissionDenied {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("请在系统设置的通知中允许 Clash of Rust 发送通知")
+        formatter.write_str("请在系统设置的通知中允许 Tern 发送通知")
     }
 }
 impl std::error::Error for PermissionDenied {}

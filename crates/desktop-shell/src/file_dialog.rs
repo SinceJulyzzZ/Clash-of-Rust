@@ -39,7 +39,7 @@ pub fn begin(
     let window = app
         .windows()
         .iter()
-        .find(|w| w.title().to_string().starts_with("Clash of Rust"))
+        .find(|w| w.title().to_string().starts_with("Tern"))
         .map(|w| w.retain())
         .ok_or(messages::file_dialog_missing_window(language))?;
     let (sender, receiver) = tokio::sync::oneshot::channel();

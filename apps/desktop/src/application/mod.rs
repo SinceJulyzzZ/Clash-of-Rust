@@ -109,9 +109,9 @@ fn english_desktop_notice(message: &str) -> Option<String> {
         "请先开启 DNS 覆盖，再启用 Fake-IP" => {
             return Some("Enable DNS override before enabling Fake-IP".into());
         }
-        "已打开系统通知设置，请允许 Clash of Rust 发送通知。" => {
+        "已打开系统通知设置，请允许 Tern 发送通知。" => {
             return Some(
-                "Notification settings opened; allow Clash of Rust to send notifications.".into(),
+                "Notification settings opened; allow Tern to send notifications.".into(),
             );
         }
         "端口必须为 1–65535 的整数" => {
@@ -1444,7 +1444,7 @@ impl App {
             }
             Message::NotificationSettingsOpened(result) => match result {
                 Ok(()) => self.show_notice(
-                    "已打开系统通知设置，请允许 Clash of Rust 发送通知。".into(),
+                    "已打开系统通知设置，请允许 Tern 发送通知。".into(),
                     false,
                 ),
                 Err(error) => self.show_notice(format!("通知设置打开失败：{error}"), true),

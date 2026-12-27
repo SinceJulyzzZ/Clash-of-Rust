@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="resources/icons/app.png" width="80" height="80" alt="Clash of Rust icon">
+  <img src="resources/icons/app.png" width="80" height="80" alt="Tern icon">
 </p>
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="resources/icons/wordmark-dark.svg">
-    <img src="resources/icons/wordmark-light.svg" width="320" alt="Clash of Rust">
+    <img src="resources/icons/wordmark-light.svg" width="160" alt="Tern">
   </picture>
 </h1>
 

@@ -35,7 +35,7 @@ pub(super) async fn show(title: &str, message: &str) -> Result<()> {
         .call(
             "Notify",
             &(
-                "Clash of Rust",
+                "Tern",
                 0u32,
                 "clash-of-rust",
                 title,
