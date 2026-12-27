@@ -20,4 +20,4 @@
 
 - **移动端与非目标平台**：`apps/android`、`apps/ios`、`crates/mobile-ffi`、`crates/client-ui/ui/mobile`、`native/mihomo-mobile`、`vendor/slint-android-activity`、`website/`、`wrangler.toml`、Linux 打包文件与各发行版兼容工作流
 - **桌面非核心页面（9 个）**：连接（Connections）、规则编辑器（Rules + 快捷规则）、日志（Logs）、网络诊断（Network）、IP 检测（IP Check）、AI / Claude 检测与保护（AI Check）、Fake-IP 排除项编辑器、局域网共享页面、内核版本管理器（Core Manager / Oxidepath 预览）
-- **桌面后台轮询与视觉包袱**：首页自动网络概览探测（`NetworkOverview`）、首页近期连接列表、应用/内核自动检查更新轮询、冬季主题商店与装饰图片资源
+- **桌面后台轮询与视觉包袱**：首页自动网络概览探测（`NetworkOverview`）、首页近期连接列表、应用/内核自动检查更新轮询、启动系统通知权限弹窗与测试通知、冬季主题商店与装饰图片资源；Mihomo 运行时 `log-level` 调整为 `warning` 以减少日常日志分配

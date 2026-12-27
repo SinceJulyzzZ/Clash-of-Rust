@@ -1019,7 +1019,7 @@ pub fn runtime_config_with_override(
     map.insert(Value::from("allow-lan"), Value::from(false));
     map.insert(Value::from("bind-address"), Value::from("127.0.0.1"));
     map.insert(Value::from("mode"), Value::from(settings.core_mode()));
-    map.insert(Value::from("log-level"), Value::from("info"));
+    map.insert(Value::from("log-level"), Value::from("warning"));
     // Process discovery is not used by this client's connection view.
     map.insert(Value::from("find-process-mode"), Value::from("off"));
     map.insert(Value::from("tcp-concurrent"), Value::from(true));
@@ -1842,7 +1842,7 @@ dns:
         assert_eq!(result["unified-delay"].as_bool(), Some(true));
         assert_eq!(result["keep-alive-interval"].as_u64(), Some(30));
         assert_eq!(result["geodata-loader"].as_str(), Some("memconservative"));
-        assert_eq!(result["log-level"].as_str(), Some("info"));
+        assert_eq!(result["log-level"].as_str(), Some("warning"));
         assert_eq!(result["tun"]["stack"].as_str(), Some("mips"));
         assert_eq!(result["tun"]["auto-detect-interface"].as_bool(), Some(true));
         assert_eq!(result["tun"]["mtu"].as_u64(), Some(1400));

@@ -86,45 +86,11 @@ impl App {
     }
 
     pub(super) fn prepare_notifications(&mut self) -> Task<Message> {
-        if self.notification_checking || self.exiting {
-            return Task::none();
-        }
         self.notification_prepared = true;
-        self.notification_checking = true;
-        Task::perform(
-            async {
-                let store = startup_store().map_err(|error| format!("{error:#}"))?;
-                platform::notification::prepare_startup(&store)
-                    .await
-                    .map_err(|error| format!("{error:#}"))
-            },
-            Message::NotificationPrepared,
-        )
+        Task::none()
     }
     pub(super) fn offer_notification_settings(&mut self) {
-        if self.notification_guide_pending
-            && self.visible
-            && !self.working
-            && !self.exiting
-            && self.confirmation.is_none()
-            && self.profile_editor.is_none()
-            && !self.import_open
-            && !self.accent_open
-            && self.connection_detail.is_none()
-            && self.log_detail.is_none()
-            && self.claude.guide.is_none()
-            && !(self.page == Page::Rules && self.rule_state.modal_open())
-            && self.site_detail.is_none()
-        {
-            self.notification_guide_pending = false;
-            let language = self.presentation_language;
-            let _ = self.ask(
-                messages::notification_permission_title(language),
-                messages::notification_permission_detail(language).into(),
-                messages::notification_open_settings(language),
-                Pending::NotificationSettings,
-            );
-        }
+        self.notification_guide_pending = false;
     }
     fn profile_busy(&self) -> bool {
         self.working

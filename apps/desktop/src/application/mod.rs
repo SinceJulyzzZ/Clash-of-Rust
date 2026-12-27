@@ -1417,31 +1417,7 @@ impl App {
                 }
             }
             Message::SystemNotification => {
-                if self.notification_busy || self.notification_checking || self.exiting {
-                    return Task::none();
-                }
-                self.notification_busy = true;
-                let language = self.presentation_language;
-                return Task::perform(
-                    async move {
-                        match platform::notification::show(
-                            "Clash of Rust",
-                            test_notification_text(language),
-                        )
-                        .await
-                        {
-                            Err(error)
-                                if error.is::<platform::notification::PermissionDenied>() =>
-                            {
-                                Message::NotificationPermissionDenied
-                            }
-                            result => Message::NotificationFinished(
-                                result.map_err(|error| format!("{error:#}")),
-                            ),
-                        }
-                    },
-                    |message| message,
-                );
+                return Task::none();
             }
             Message::NotificationPrepared(result) => {
                 self.notification_checking = false;
