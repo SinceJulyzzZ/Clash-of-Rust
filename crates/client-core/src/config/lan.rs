@@ -396,7 +396,7 @@ mod tests {
         for (port, username, password) in [
             ("", "me", "secret1"),
             ("80", "me", "secret1"),
-            ("7897", "me", "secret1"),
+            ("7890", "me", "secret1"),
             ("8000", "", "secret1"),
             ("8000", "me", ""),
         ] {
