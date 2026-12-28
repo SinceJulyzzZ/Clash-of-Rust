@@ -79,7 +79,7 @@ END
         );
     assert!(status.success(), "Windows icon resource compilation failed");
     println!(
-        "cargo:rustc-link-arg-bin=clash-of-rust={}",
+        "cargo:rustc-link-arg-bin=tern={}",
         resource.display()
     );
 }
