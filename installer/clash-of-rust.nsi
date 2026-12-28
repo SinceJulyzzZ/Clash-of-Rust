@@ -38,9 +38,9 @@ Unicode true
   !define PRODUCT_HIVE HKLM
   RequestExecutionLevel admin
 
-Name "Clash of Rust"
+Name "Tern"
 OutFile "${OUTPUT_FILE}"
-InstallDir "$PROGRAMFILES64\Clash of Rust"
+InstallDir "$PROGRAMFILES64\Tern"
 InstallDirRegKey ${PRODUCT_HIVE} "${PRODUCT_KEY}" "InstallLocation"
 SetCompressor /SOLID lzma
 !if "${APP_ARCH}" == "arm64"
@@ -53,7 +53,7 @@ ShowUninstDetails show
 VIProductVersion "${APP_NUMERIC_VERSION}"
 
 !macro InstallerVersionInfo LANGUAGE DESCRIPTION
-  VIAddVersionKey "/LANG=${LANGUAGE}" "ProductName" "Clash of Rust"
+  VIAddVersionKey "/LANG=${LANGUAGE}" "ProductName" "Tern"
   VIAddVersionKey "/LANG=${LANGUAGE}" "FileDescription" "${DESCRIPTION}"
   VIAddVersionKey "/LANG=${LANGUAGE}" "FileVersion" "${APP_VERSION}"
   VIAddVersionKey "/LANG=${LANGUAGE}" "ProductVersion" "${APP_VERSION}"
@@ -64,7 +64,7 @@ VIProductVersion "${APP_NUMERIC_VERSION}"
 !define MUI_ICON "${INSTALLER_ICON}"
 !define MUI_UNICON "${INSTALLER_ICON}"
 !define MUI_LANGDLL_ALLLANGUAGES
-!define MUI_LANGDLL_WINDOWTITLE "Clash of Rust"
+!define MUI_LANGDLL_WINDOWTITLE "Tern"
 !define MUI_LANGDLL_INFO "请选择安装语言 / Please select a language."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${LICENSE_FILE}"
@@ -513,7 +513,7 @@ Function RemoveExisting
   removal_done:
 FunctionEnd
 
-Section "Clash of Rust" MainSection
+Section "Tern" MainSection
   Call ShutdownExisting
   !insertmacro CheckRunning pre_replace_
   ${If} $UpdateMode == 0
@@ -580,7 +580,7 @@ Section "Clash of Rust" MainSection
       ; a Run fallback if scheduling is disabled or unavailable.
       ExecWait '"$INSTDIR\clash-of-rust.exe" --autostart-enable' $0
     ${EndIf}
-  WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "DisplayName" "Clash of Rust"
+  WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "DisplayName" "Tern"
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "Publisher" "Clash of Rust contributors"
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "InstallLocation" "$INSTDIR"
@@ -703,17 +703,17 @@ Function un.RemoveUserData
 FunctionEnd
 
 !macro DeleteUninstallShortcuts
-  Delete "$SMPROGRAMS\Clash of Rust\${INSTALLER_UNINSTALL_SHORTCUT_EN}.lnk"
-  Delete "$SMPROGRAMS\Clash of Rust\${INSTALLER_UNINSTALL_SHORTCUT_ZH_CN}.lnk"
+  Delete "$SMPROGRAMS\Tern\${INSTALLER_UNINSTALL_SHORTCUT_EN}.lnk"
+  Delete "$SMPROGRAMS\Tern\${INSTALLER_UNINSTALL_SHORTCUT_ZH_CN}.lnk"
 !macroend
 
 Function CreateShortcuts
   SetShellVarContext all
-  CreateDirectory "$SMPROGRAMS\Clash of Rust"
-  CreateShortcut "$SMPROGRAMS\Clash of Rust\Clash of Rust.lnk" "$INSTDIR\clash-of-rust.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
+  CreateDirectory "$SMPROGRAMS\Tern"
+  CreateShortcut "$SMPROGRAMS\Tern\Tern.lnk" "$INSTDIR\clash-of-rust.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
   !insertmacro DeleteUninstallShortcuts
-  CreateShortcut "$SMPROGRAMS\Clash of Rust\$(InstallerUninstallShortcut).lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
-  CreateShortcut "$DESKTOP\Clash of Rust.lnk" "$INSTDIR\clash-of-rust.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
+  CreateShortcut "$SMPROGRAMS\Tern\$(InstallerUninstallShortcut).lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
+  CreateShortcut "$DESKTOP\Tern.lnk" "$INSTDIR\clash-of-rust.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
   System::Call 'shell32::SHChangeNotify(l 0x08000000, i 0, p 0, p 0)'
 FunctionEnd
 
@@ -801,21 +801,21 @@ Section "Uninstall"
   Delete "$INSTDIR\LICENSE"
   ; Clean up the README shipped by older versions.
   Delete "$INSTDIR\README.md"
-    Delete "$DESKTOP\Clash of Rust.lnk"
+    Delete "$DESKTOP\Tern.lnk"
     DeleteRegKey HKCU "Software\Classes\AppUserModelId\org.clashofrust.desktop"
     DeleteRegKey HKCU "Software\Classes\clash-of-rust-notification"
     ; The runtime's per-user notification shortcut also exists for portable use.
     SetShellVarContext current
-    Delete "$SMPROGRAMS\Clash of Rust\Clash of Rust.lnk"
-    RMDir "$SMPROGRAMS\Clash of Rust"
+    Delete "$SMPROGRAMS\Tern\Tern.lnk"
+    RMDir "$SMPROGRAMS\Tern"
     SetShellVarContext all
     ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ClashOfRust"
     ${If} $0 == '"$INSTDIR\clash-of-rust.exe" --background'
       DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ClashOfRust"
     ${EndIf}
-    Delete "$SMPROGRAMS\Clash of Rust\Clash of Rust.lnk"
+    Delete "$SMPROGRAMS\Tern\Tern.lnk"
     !insertmacro DeleteUninstallShortcuts
-    RMDir "$SMPROGRAMS\Clash of Rust"
+    RMDir "$SMPROGRAMS\Tern"
   Call un.RemoveUserData
   DeleteRegKey ${PRODUCT_HIVE} "${PRODUCT_KEY}"
   Delete "$INSTDIR\uninstall.exe"

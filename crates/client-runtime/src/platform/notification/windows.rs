@@ -188,9 +188,9 @@ fn register_shortcut() -> Result<()> {
     let roaming = std::env::var_os("APPDATA").context("无法定位当前用户开始菜单")?;
     // Per-user identity also supports the portable package without administrator access.
     let directory = std::path::PathBuf::from(roaming)
-        .join("Microsoft/Windows/Start Menu/Programs/Clash of Rust");
+        .join("Microsoft/Windows/Start Menu/Programs/Tern");
     std::fs::create_dir_all(&directory)?;
-    let path = directory.join("Clash of Rust.lnk");
+    let path = directory.join("Tern.lnk");
     let existed = path.exists();
     save_shortcut(&path, &executable)?;
     let destination = wide(&path);

@@ -189,7 +189,7 @@ actual=$(/usr/bin/shasum -a 256 "$frozen/package.dmg" | /usr/bin/awk '{{print $1
 [ "$actual" = "$expected" ] || {{ echo '安装包校验失败，已停止安装' >&2; exit 1; }}
 /bin/mkdir "$mount"
 /usr/bin/hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "$frozen/package.dmg" >/dev/null
-/usr/bin/ditto "$mount/Clash of Rust.app" "$staged"
+/usr/bin/ditto "$mount/Tern.app" "$staged"
 /usr/bin/codesign --verify --deep --strict "$staged"
 [ -d "$directory" ]
 [ ! -e "$cancel" ]
@@ -256,7 +256,7 @@ pub(super) fn install(plan: &Plan, directory: &Path, package: &Path) -> Result<(
     let staged = parent.join(format!(".clash-update-{}.app", uuid::Uuid::new_v4()));
     let backup = parent.join(format!(".clash-backup-{}.app", uuid::Uuid::new_v4()));
     let result = (|| {
-        let replacement = mount.join("Clash of Rust.app");
+        let replacement = mount.join("Tern.app");
         stage(directory, "正在校验更新应用、内核与资源…")?;
         verify_app(&replacement, &plan.version)?;
         let path = std::ffi::CString::new(parent.as_os_str().as_bytes())?;

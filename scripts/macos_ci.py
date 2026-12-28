@@ -244,7 +244,7 @@ let helperTiles = tiles.filter {
     let tile = $0["tile-data"] as? [String: Any] ?? [:]
     let file = tile["file-data"] as? [String: Any] ?? [:]
     let path = (file["_CFURLString"] as? String ?? "").removingPercentEncoding ?? ""
-    return tile["bundle-identifier"] as? String == "org.clashofrust.desktop.renderer" || path.contains("Clash of Rust UI.app")
+    return tile["bundle-identifier"] as? String == "org.clashofrust.desktop.renderer" || path.contains("Tern UI.app")
 }.count
 let result: [String: Any] = ["windows": matching, "candidates": candidates, "screens": screens,
     "activation": policies, "applications": apps, "helper_dock_entries": helperTiles]

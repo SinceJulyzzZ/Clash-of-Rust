@@ -9,10 +9,10 @@ import tempfile
 import time
 from build_support import ROOT, run, sha256, validate_binary_arch, write_json
 
-APP_NAME = 'Clash of Rust.app'
+APP_NAME = 'Tern.app'
 INSTALL_COMMAND = ROOT/'installer/install-and-open.command'
 BUNDLE_ID = 'org.clashofrust.desktop'
-UI_APP = Path('Contents/Helpers/Clash of Rust UI.app')
+UI_APP = Path('Contents/Helpers/Tern UI.app')
 UI_BUNDLE_ID = BUNDLE_ID+'.renderer'
 
 
@@ -50,8 +50,8 @@ def build_app(payload, destination, version, arch):
         (binaries/name).chmod(0o755)
     shutil.copytree(payload/'resources', resources/'resources')
     shutil.copy2(payload/'LICENSE', resources/'LICENSE')
-    info = {'CFBundleIdentifier': BUNDLE_ID, 'CFBundleName': 'Clash of Rust',
-            'CFBundleDisplayName': 'Clash of Rust', 'CFBundleExecutable': 'clash-of-rust',
+    info = {'CFBundleIdentifier': BUNDLE_ID, 'CFBundleName': 'Tern',
+            'CFBundleDisplayName': 'Tern', 'CFBundleExecutable': 'clash-of-rust',
             'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': version.split('-')[0],
             'CFBundleVersion': version.split('-')[0], 'ClashOfRustVersion': version,
             'CFBundleIconFile': 'AppIcon', 'LSMinimumSystemVersion': '14.0',
@@ -118,7 +118,7 @@ def build_dmg(payload, version, arch):
             image = root/(image_format+'.dmg')
             started = time.monotonic()
             try:
-                disk_image(['create', '-volname', 'Clash of Rust', '-srcfolder', contents,
+                disk_image(['create', '-volname', 'Tern', '-srcfolder', contents,
                             '-fs', 'HFS+', '-format', image_format, *options, '-ov', image],
                            timeout=300)
                 size = image.stat().st_size

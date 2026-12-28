@@ -53,8 +53,8 @@ fn english_context(summary: &str) -> Option<&'static str> {
         "桌面未接受系统通知，请检查通知权限" => {
             "The desktop did not accept the notification; check notification permissions"
         }
-        "macOS 系统通知需要从 Clash of Rust.app 启动" => {
-            "Launch Clash of Rust.app to use macOS notifications"
+        "macOS 系统通知需要从 Tern.app 启动" => {
+            "Launch Tern.app to use macOS notifications"
         }
         "macOS 通知设置查询未完成" => {
             "The macOS notification settings query did not complete"

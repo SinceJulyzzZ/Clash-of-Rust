@@ -1028,7 +1028,7 @@ impl native::Host for DesktopHost {
                 owner
                     .parent()
                     .unwrap()
-                    .join("../Helpers/Clash of Rust UI.app/Contents/MacOS/clash-desktop-ui")
+                    .join("../Helpers/Tern UI.app/Contents/MacOS/clash-desktop-ui")
             } else {
                 owner.with_file_name("clash-desktop-ui")
             };
