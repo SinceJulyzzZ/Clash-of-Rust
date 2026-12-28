@@ -24,7 +24,8 @@ pub(super) fn read_failure(directory: &Path) -> Option<Failure> {
     let valid_file = match failure.file.rsplit_once('/') {
         Some((".", name)) => matches!(
             name,
-            "clash-of-rust.exe"
+            "tern.exe"
+                | "clash-of-rust.exe"
                 | "clash-desktop-ui.exe"
                 | "cor.exe"
                 | "clash-tun-launcher.exe"

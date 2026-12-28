@@ -2,9 +2,13 @@
 name = "clash-of-rust"
 version.workspace = true
 edition.workspace = true
-default-run = "clash-of-rust"
+default-run = "tern"
 description = "A native Rust desktop client for mihomo"
 license.workspace = true
+
+[[bin]]
+name = "tern"
+path = "src/main.rs"
 
 [[bin]]
 name = "clash-tun-launcher"

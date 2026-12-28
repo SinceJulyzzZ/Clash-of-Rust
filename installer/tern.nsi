@@ -26,7 +26,7 @@ Unicode true
   !define PAYLOAD "../bundle"
 !endif
 !ifndef OUTPUT
-  !define OUTPUT "../dist/Clash-of-Rust-${APP_VERSION}-windows-${APP_ARCH}-setup.exe"
+  !define OUTPUT "../dist/Tern-${APP_VERSION}-windows-${APP_ARCH}-setup.exe"
 !endif
 !searchreplace OUTPUT_FILE "${OUTPUT}" "/" "${COMPILER_PATH_SEPARATOR}"
 !searchreplace LICENSE_FILE "${PAYLOAD}/LICENSE" "/" "${COMPILER_PATH_SEPARATOR}"
@@ -110,12 +110,12 @@ Var CliPathSelected
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
 !macro Payload ACTION
-  !insertmacro ${ACTION} "${PAYLOAD}/clash-of-rust.exe" "." "clash-of-rust.exe"
+  !insertmacro ${ACTION} "${PAYLOAD}/tern.exe" "." "tern.exe"
   !insertmacro ${ACTION} "${PAYLOAD}/clash-desktop-ui.exe" "." "clash-desktop-ui.exe"
   !insertmacro ${ACTION} "${PAYLOAD}/cor.exe" "." "cor.exe"
   !insertmacro ${ACTION} "${PAYLOAD}/clash-tun-launcher.exe" "." "clash-tun-launcher.exe"
   !insertmacro ${ACTION} "${PAYLOAD}/LICENSE" "." "LICENSE"
-  !insertmacro ${ACTION} "${INSTALLER_ICON}" "resources" "clash-of-rust-${APP_VERSION}.ico"
+  !insertmacro ${ACTION} "${INSTALLER_ICON}" "resources" "tern-${APP_VERSION}.ico"
   !insertmacro ${ACTION} "${PAYLOAD}/resources/mihomo.exe" "resources" "mihomo.exe"
   !insertmacro ${ACTION} "${PAYLOAD}/resources/GeoIP.dat" "resources" "GeoIP.dat"
   !insertmacro ${ACTION} "${PAYLOAD}/resources/GeoSite.dat" "resources" "GeoSite.dat"
@@ -238,7 +238,7 @@ Function LaunchClient
   ${EndIf}
   HideWindow
   ClearErrors
-  ExecWait '"$INSTDIR\clash-of-rust.exe" --launch-after-install' $ResultCode
+  ExecWait '"$INSTDIR\tern.exe" --launch-after-install' $ResultCode
   ${If} ${Errors}
     StrCpy $ResultCode 1
   ${EndIf}
@@ -351,13 +351,13 @@ Function .onInit
       StrCpy $INSTDIR $ExistingDir
     ${EndIf}
     ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ClashOfRust"
-    ${If} $0 == '"$ExistingDir\clash-of-rust.exe" --background'
+    ${If} $0 == '"$ExistingDir\tern.exe" --background'
       StrCpy $KeepAutostart 1
     ${EndIf}
     ReadRegStr $0 HKCU "Software\ClashOfRust\Autostart" "Executable"
-    ${If} $0 == "$ExistingDir\clash-of-rust.exe"
+    ${If} $0 == "$ExistingDir\tern.exe"
       ; Query the task so an intentionally disabled task stays disabled.
-      ExecWait '"$ExistingDir\clash-of-rust.exe" --autostart-status' $0
+      ExecWait '"$ExistingDir\tern.exe" --autostart-status' $0
       ${If} $0 == 0
         StrCpy $KeepAutostart 1
       ${EndIf}
@@ -526,7 +526,7 @@ Section "Tern" MainSection
   !insertmacro PreflightFile "" "." "uninstall.exe"
   ${If} $UpdateMode == 1
     ClearErrors
-    Rename "$INSTDIR\clash-of-rust.exe" "$INSTDIR\clash-of-rust.update-backup.exe"
+    Rename "$INSTDIR\tern.exe" "$INSTDIR\tern.update-backup.exe"
     ${If} ${Errors}
       SetErrorLevel 61
       Abort
@@ -578,13 +578,13 @@ Section "Tern" MainSection
     ${If} $KeepAutostart == 1
       ; Native helper registers a least-privilege user logon task. It preserves
       ; a Run fallback if scheduling is disabled or unavailable.
-      ExecWait '"$INSTDIR\clash-of-rust.exe" --autostart-enable' $0
+      ExecWait '"$INSTDIR\tern.exe" --autostart-enable' $0
     ${EndIf}
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "DisplayName" "Tern"
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "Publisher" "Clash of Rust contributors"
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "DisplayIcon" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico"
+  WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "DisplayIcon" "$INSTDIR\resources\tern-${APP_VERSION}.ico"
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "UninstallString" '$\"$INSTDIR\uninstall.exe$\"'
   WriteRegStr ${PRODUCT_HIVE} "${PRODUCT_KEY}" "QuietUninstallString" '$\"$INSTDIR\uninstall.exe$\" /S'
   WriteRegDWORD ${PRODUCT_HIVE} "${PRODUCT_KEY}" "NoModify" 1
@@ -600,7 +600,7 @@ Section "Tern" MainSection
       Call CreateShortcuts
     ${EndIf}
   ${If} $UpdateBackup == 1
-    Delete "$INSTDIR\clash-of-rust.update-backup.exe"
+    Delete "$INSTDIR\tern.update-backup.exe"
     ${If} $UpdateUiBackup == 1
       Delete "$INSTDIR\clash-desktop-ui.update-backup.exe"
     ${EndIf}
@@ -623,8 +623,8 @@ Function RestoreUpdate
       ${EndIf}
       StrCpy $UpdateUiBackup 0
     ${EndIf}
-    Delete "$INSTDIR\clash-of-rust.exe"
-    Rename "$INSTDIR\clash-of-rust.update-backup.exe" "$INSTDIR\clash-of-rust.exe"
+    Delete "$INSTDIR\tern.exe"
+    Rename "$INSTDIR\tern.update-backup.exe" "$INSTDIR\tern.exe"
     StrCpy $UpdateBackup 0
   ${EndIf}
 FunctionEnd
@@ -710,10 +710,10 @@ FunctionEnd
 Function CreateShortcuts
   SetShellVarContext all
   CreateDirectory "$SMPROGRAMS\Tern"
-  CreateShortcut "$SMPROGRAMS\Tern\Tern.lnk" "$INSTDIR\clash-of-rust.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
+  CreateShortcut "$SMPROGRAMS\Tern\Tern.lnk" "$INSTDIR\tern.exe" "" "$INSTDIR\resources\tern-${APP_VERSION}.ico" 0
   !insertmacro DeleteUninstallShortcuts
-  CreateShortcut "$SMPROGRAMS\Tern\$(InstallerUninstallShortcut).lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
-  CreateShortcut "$DESKTOP\Tern.lnk" "$INSTDIR\clash-of-rust.exe" "" "$INSTDIR\resources\clash-of-rust-${APP_VERSION}.ico" 0
+  CreateShortcut "$SMPROGRAMS\Tern\$(InstallerUninstallShortcut).lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\resources\tern-${APP_VERSION}.ico" 0
+  CreateShortcut "$DESKTOP\Tern.lnk" "$INSTDIR\tern.exe" "" "$INSTDIR\resources\tern-${APP_VERSION}.ico" 0
   System::Call 'shell32::SHChangeNotify(l 0x08000000, i 0, p 0, p 0)'
 FunctionEnd
 
@@ -748,8 +748,8 @@ Section "Uninstall"
     ${EndIf}
   service_removed:
     ReadRegStr $0 HKCU "Software\ClashOfRust\Autostart" "Executable"
-    ${If} $0 == "$INSTDIR\clash-of-rust.exe"
-      ExecWait '"$INSTDIR\clash-of-rust.exe" --autostart-remove' $0
+    ${If} $0 == "$INSTDIR\tern.exe"
+      ExecWait '"$INSTDIR\tern.exe" --autostart-remove' $0
       ${If} $0 != 0
         MessageBox MB_OK|MB_ICONSTOP "$(InstallerRemoveAutostartFailed)"
         SetErrorLevel 6
@@ -772,7 +772,7 @@ Section "Uninstall"
     ${EndIf}
   ${EndIf}
   ClearErrors
-  Delete "$INSTDIR\clash-of-rust.exe"
+  Delete "$INSTDIR\tern.exe"
   IfErrors uninstall_locked
   Delete "$INSTDIR\clash-desktop-ui.exe"
   IfErrors uninstall_locked
@@ -796,6 +796,7 @@ Section "Uninstall"
   Delete "$INSTDIR\resources\Twemoji-LICENSE.txt"
   Delete "$INSTDIR\resources\Unicode-LICENSE.txt"
   RMDir /r "$INSTDIR\resources\ip-check"
+  Delete "$INSTDIR\resources\tern-*.ico"
   Delete "$INSTDIR\resources\clash-of-rust-*.ico"
   RMDir "$INSTDIR\resources"
   Delete "$INSTDIR\LICENSE"
@@ -810,7 +811,7 @@ Section "Uninstall"
     RMDir "$SMPROGRAMS\Tern"
     SetShellVarContext all
     ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ClashOfRust"
-    ${If} $0 == '"$INSTDIR\clash-of-rust.exe" --background'
+    ${If} $0 == '"$INSTDIR\tern.exe" --background'
       DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ClashOfRust"
     ${EndIf}
     Delete "$SMPROGRAMS\Tern\Tern.lnk"

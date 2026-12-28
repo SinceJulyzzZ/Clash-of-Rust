@@ -44,14 +44,14 @@ def build_app(payload, destination, version, arch):
     binaries, resources = contents/'MacOS', contents/'Resources'
     binaries.mkdir(parents=True)
     resources.mkdir()
-    for name in ('clash-of-rust', 'clash-tun-launcher', 'cor'):
+    for name in ('tern', 'clash-tun-launcher', 'cor'):
         validate_binary_arch(payload/name, 'macos', arch)
         shutil.copy2(payload/name, binaries/name)
         (binaries/name).chmod(0o755)
     shutil.copytree(payload/'resources', resources/'resources')
     shutil.copy2(payload/'LICENSE', resources/'LICENSE')
     info = {'CFBundleIdentifier': BUNDLE_ID, 'CFBundleName': 'Tern',
-            'CFBundleDisplayName': 'Tern', 'CFBundleExecutable': 'clash-of-rust',
+            'CFBundleDisplayName': 'Tern', 'CFBundleExecutable': 'tern',
             'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': version.split('-')[0],
             'CFBundleVersion': version.split('-')[0], 'ClashOfRustVersion': version,
             'CFBundleIconFile': 'AppIcon', 'LSMinimumSystemVersion': '14.0',
@@ -78,7 +78,7 @@ def build_app(payload, destination, version, arch):
     run(['/usr/bin/iconutil', '-c', 'icns', iconset, '-o', resources/'AppIcon.icns'])
     shutil.rmtree(iconset)
     identity = os.environ.get('MACOS_SIGNING_IDENTITY', '-')
-    for binary in (resources/'resources/mihomo', helper_binary, helper, binaries/'clash-tun-launcher', binaries/'cor', binaries/'clash-of-rust'):
+    for binary in (resources/'resources/mihomo', helper_binary, helper, binaries/'clash-tun-launcher', binaries/'cor', binaries/'tern'):
         command = ['/usr/bin/codesign', '--force', '--sign', identity]
         if identity != '-': command += ['--options', 'runtime', '--timestamp']
         run([*command, binary])
@@ -97,7 +97,7 @@ def build_app(payload, destination, version, arch):
 
 
 def build_dmg(payload, version, arch):
-    artifact = ROOT/f'dist/Clash-of-Rust-{version}-macos-{arch}.dmg'
+    artifact = ROOT/f'dist/Tern-{version}-macos-{arch}.dmg'
     with tempfile.TemporaryDirectory(prefix='clash-macos-') as temporary:
         root = Path(temporary)
         contents = root/'contents'

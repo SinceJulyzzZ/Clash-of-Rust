@@ -88,9 +88,9 @@ jobs:
           (ROOT / 'dist').mkdir(exist_ok=True)
           with staging_directory('release') as stage:
               stage_resources(resources, stage, 'windows')
-              for name in ('clash-of-rust.exe', 'clash-desktop-ui.exe', 'clash-tun-launcher.exe', 'cor.exe'):
+              for name in ('tern.exe', 'clash-desktop-ui.exe', 'clash-tun-launcher.exe', 'cor.exe'):
                   shutil.copy2(release / name, stage / name)
-              artifact = ROOT / f'dist/Clash-of-Rust-{version}-windows-${{ matrix.arch }}-setup.exe'
+              artifact = ROOT / f'dist/Tern-{version}-windows-${{ matrix.arch }}-setup.exe'
               run([
                   nsis(''), '/V2', '/INPUTCHARSET', 'UTF8',
                   f'/DAPP_VERSION={version}',
@@ -98,7 +98,7 @@ jobs:
                   '/DAPP_ARCH=${{ matrix.arch }}',
                   f'/DPAYLOAD={stage}',
                   f'/DOUTPUT={artifact}',
-                  ROOT / 'installer' / 'clash-of-rust.nsi',
+                  ROOT / 'installer' / 'tern.nsi',
               ])
               artifact.with_name(artifact.name + '.sha256').write_text(sha256(artifact) + '\n', encoding='ascii')
       - name: Package macOS DMG
@@ -115,13 +115,13 @@ jobs:
           (ROOT / 'dist').mkdir(exist_ok=True)
           with staging_directory('release') as stage:
               stage_resources(resources, stage, 'macos')
-              for name in ('clash-of-rust', 'clash-desktop-ui', 'clash-tun-launcher', 'cor'):
+              for name in ('tern', 'clash-desktop-ui', 'clash-tun-launcher', 'cor'):
                   shutil.copy2(release / name, stage / name)
               artifact = build_dmg(stage, version, '${{ matrix.arch }}')
               artifact.with_name(artifact.name + '.sha256').write_text(sha256(artifact) + '\n', encoding='ascii')
       - uses: actions/upload-artifact@v4
         with:
-          name: clash-of-rust-${{ matrix.system }}-${{ matrix.arch }}
+          name: tern-${{ matrix.system }}-${{ matrix.arch }}
           path: |
             dist/*-setup.exe
             dist/*.dmg

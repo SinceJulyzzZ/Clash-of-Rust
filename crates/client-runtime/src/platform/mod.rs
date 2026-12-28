@@ -316,9 +316,9 @@ pub fn autostart_executable() -> Result<std::path::PathBuf> {
     let executable = std::env::current_exe()?;
     if executable.file_stem().is_some_and(|name| name == "cor") {
         let gui = executable.with_file_name(if cfg!(windows) {
-            "clash-of-rust.exe"
+            "tern.exe"
         } else {
-            "clash-of-rust"
+            "tern"
         });
         if gui.is_file() {
             return Ok(gui);

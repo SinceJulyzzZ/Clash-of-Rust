@@ -1343,7 +1343,7 @@ async fn basic_system_proxy_and_tun() {
         .unwrap();
     #[cfg(windows)]
     let output = tokio::process::Command::new(
-        std::path::Path::new(&cli).with_file_name("clash-of-rust.exe"),
+        std::path::Path::new(&cli).with_file_name("tern.exe"),
     )
     .arg("--cli-background")
     .arg("--data-dir")

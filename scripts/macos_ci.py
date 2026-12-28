@@ -314,7 +314,7 @@ FileHandle.standardOutput.write(data)
                 try: owned = descendants(process)
                 except Exception: owned = {}
                 for pid, command in owned.items():
-                    if Path(command).name not in ('clash-of-rust', 'clash-desktop-ui'):
+                    if Path(command).name not in ('tern', 'clash-desktop-ui'):
                         continue
                     try: logged(f'{label}-thread-sample-{pid}', ['/usr/bin/sample', str(pid), '2'], timeout=10)
                     except Exception as sample_error:
@@ -377,7 +377,7 @@ def installed_package_tests(package, manifest, build):
         info = plistlib.loads((app/'Contents/Info.plist').read_bytes())
         if (info['CFBundleIdentifier'], info['ClashOfRustVersion'], info['LSMinimumSystemVersion']) != (BUNDLE_ID, manifest['version'], '14.0'):
             raise ValueError('Installed app metadata differs from CI')
-        for name in ('clash-of-rust', 'clash-tun-launcher', 'cor'):
+        for name in ('tern', 'clash-tun-launcher', 'cor'):
             validate_binary_arch(app/'Contents/MacOS'/name, 'macos', manifest['arch'])
         helper_info = plistlib.loads((app/UI_APP/'Contents/Info.plist').read_bytes())
         if helper_info['CFBundleIdentifier'] != UI_BUNDLE_ID or helper_info.get('LSUIElement') is not True:
@@ -420,7 +420,7 @@ def diagnostics(arch):
                 'interfaces': ['/sbin/ifconfig'],
                 'session': ['/bin/launchctl', 'print', f'gui/{os.getuid()}'],
                 'processes': ['/bin/ps', '-axo', 'pid,ppid,uid,stat,comm'],
-                'unified-log': ['/usr/bin/log', 'show', '--last', '15m', '--style', 'compact', '--predicate', 'process == "clash-of-rust" OR process == "clash-desktop-ui" OR process == "clash-tun-launcher" OR process == "mihomo"']}
+                'unified-log': ['/usr/bin/log', 'show', '--last', '15m', '--style', 'compact', '--predicate', 'process == "tern" OR process == "clash-desktop-ui" OR process == "clash-tun-launcher" OR process == "mihomo"']}
     for name, command in commands.items():
         try: logged('diagnostic-'+name, command, timeout=30)
         except Exception as error: (REPORT/(name+'-collection-error.txt')).write_text(str(error))
@@ -429,7 +429,7 @@ def diagnostics(arch):
             if path.name.startswith(('clash', 'mihomo')) and path.is_file():
                 try: shutil.copy2(path, REPORT/path.name)
                 except OSError: pass
-    for pid in subprocess.check_output(['/usr/bin/pgrep', '-x', 'clash-of-rust'], text=True).split() if subprocess.run(['/usr/bin/pgrep', '-x', 'clash-of-rust'], capture_output=True).returncode == 0 else []:
+    for pid in subprocess.check_output(['/usr/bin/pgrep', '-x', 'tern'], text=True).split() if subprocess.run(['/usr/bin/pgrep', '-x', 'tern'], capture_output=True).returncode == 0 else []:
         try: logged('thread-sample-'+pid, ['/usr/bin/sample', pid, '2'], timeout=10)
         except Exception: pass
     report_path = REPORT/'report.json'

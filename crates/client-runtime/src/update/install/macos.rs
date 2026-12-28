@@ -18,7 +18,7 @@ fn app_path(executable: &Path) -> Result<&Path> {
     ensure!(
         executable
             .file_name()
-            .is_some_and(|name| name == "clash-of-rust")
+            .is_some_and(|name| name == "tern")
             && binaries.file_name().is_some_and(|name| name == "MacOS")
             && contents.file_name().is_some_and(|name| name == "Contents")
             && app.extension().is_some_and(|extension| extension == "app"),

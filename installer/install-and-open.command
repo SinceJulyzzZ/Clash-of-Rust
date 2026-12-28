@@ -45,7 +45,7 @@ if [ -n "$old" ]; then
     # Only request a graceful exit from the registered instance of this app.
     data="${CLASH_OF_RUST_DATA_DIR:-$HOME/Library/Application Support/org.clash-of-rust.ClashOfRust}"
     record="$data/gui-session.json"
-    binary="$target/Contents/MacOS/clash-of-rust"
+    binary="$target/Contents/MacOS/tern"
     if [ -f "$record" ]; then
         pid=$(/usr/bin/plutil -extract pid raw -o - "$record" 2>/dev/null || true)
         case "$pid" in

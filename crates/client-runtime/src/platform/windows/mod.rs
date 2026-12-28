@@ -46,7 +46,7 @@ pub fn installed_executable(executable: &Path) -> Result<bool> {
     };
     let directory: String = key.get_value("InstallLocation")?;
     Ok(
-        std::fs::canonicalize(Path::new(&directory).join("clash-of-rust.exe"))?
+        std::fs::canonicalize(Path::new(&directory).join("tern.exe"))?
             == std::fs::canonicalize(executable)?,
     )
 }

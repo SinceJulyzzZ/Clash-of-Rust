@@ -54,7 +54,7 @@ BEGIN
    VALUE "FileVersion", "{version}\0"
    VALUE "ProductName", "Tern\0"
    VALUE "ProductVersion", "{version}\0"
-   VALUE "OriginalFilename", "clash-of-rust.exe\0"
+   VALUE "OriginalFilename", "tern.exe\0"
   END
  END
  BLOCK "VarFileInfo"
